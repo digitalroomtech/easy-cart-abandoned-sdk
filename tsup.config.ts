@@ -14,13 +14,15 @@ export default defineConfig([
     external: ['react'],
     banner: { js: "'use client';" },
   },
-  // Servidor (webhooks firmados): sin 'use client'.
+  // Servidor (firmado) y su versión para Next.js (Server Components, Server Actions…): sin 'use client'.
   {
-    entry: { server: 'src/server.ts' },
+    entry: { server: 'src/server.ts', 'next-server': 'src/next-server.ts' },
     format: ['esm'],
     dts: true,
+    splitting: true,
     minify: true,
     target: 'es2020',
+    external: ['next'],
   },
   // <script> para cualquier web: expone window.EasyCart.
   {

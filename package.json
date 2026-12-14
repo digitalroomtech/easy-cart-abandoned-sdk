@@ -1,7 +1,7 @@
 {
   "name": "@digitalroom.tech/easycart-sdk",
-  "version": "0.2.0",
-  "description": "SDK de EasyCartAbandoned para web (<script>), React, Next.js y servidor",
+  "version": "0.3.0",
+  "description": "SDK de EasyCartAbandoned para web (<script>), React, Next.js (cliente y servidor) y servidor",
   "license": "UNLICENSED",
   "author": "Digital Room",
   "repository": {
@@ -32,11 +32,16 @@
       "types": "./dist/next.d.ts",
       "import": "./dist/next.js"
     },
+    "./next/server": {
+      "types": "./dist/next-server.d.ts",
+      "import": "./dist/next-server.js"
+    },
     "./server": {
       "types": "./dist/server.d.ts",
       "import": "./dist/server.js"
     },
-    "./easycart.global.js": "./dist/easycart.global.js"
+    "./easycart.global.js": "./dist/easycart.global.js",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist"
@@ -54,9 +59,13 @@
     "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "peerDependencies": {
+    "next": ">=15.1",
     "react": ">=18"
   },
   "peerDependenciesMeta": {
+    "next": {
+      "optional": true
+    },
     "react": {
       "optional": true
     }
@@ -66,6 +75,7 @@
     "@types/node": "^22.20.8",
     "@types/react": "^18.3.12",
     "jsdom": "^25.0.0",
+    "next": "^16.5.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "tsup": "^8.3.0",

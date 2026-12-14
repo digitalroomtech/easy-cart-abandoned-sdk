@@ -1,6 +1,6 @@
 # @digitalroom.tech/easycart-sdk
 
-SDK de EasyCartAbandoned. Reporta la actividad del carrito de una tienda de boletos (navegador o app) y confirma las compras desde el servidor, para detectar, medir y recuperar carritos abandonados.
+SDK de EasyCartAbandoned. Reporta la actividad del carrito de una tienda de boletos (desde el navegador, la app o el servidor) y confirma las compras desde el servidor, para detectar, medir y recuperar carritos abandonados.
 
 El dashboard (**Configuración → Integración**) genera todo este código con la llave y la moneda de cada cliente. Este documento es la referencia completa.
 
@@ -9,7 +9,8 @@ El dashboard (**Configuración → Integración**) genera todo este código con 
 | Pieza | Corre en | Credencial | Qué hace |
 | --- | --- | --- | --- |
 | SDK web / React / Next.js | Navegador o app | Llave pública `pk_…` | Carrito, boletos, pasos del checkout, correo del cliente |
-| `@digitalroom.tech/easycart-sdk/server` | Servidor de la tienda | Secreto de webhooks | Confirma compras y errores de pago, con firma HMAC |
+| `@digitalroom.tech/easycart-sdk/server` | Servidor de la tienda | Secreto de webhooks | Confirma compras y errores de pago, y registra los eventos del carrito; todo con firma HMAC |
+| `@digitalroom.tech/easycart-sdk/next/server` | Servidor de Next.js | Secreto de webhooks | Lo mismo, listo para Server Components, Server Actions y Route Handlers (`checkoutStepServer`, …) |
 | Página de recuperación | Navegador | Llave pública | Reabre el carrito que abandonó el cliente (el botón de los correos) |
 
 La compra **solo** la confirma el servidor: un evento del navegador no puede marcar un carrito como comprado.
@@ -30,7 +31,8 @@ npm install @digitalroom.tech/easycart-sdk
 | --- | --- |
 | `@digitalroom.tech/easycart-sdk` | JavaScript/TypeScript en el navegador |
 | `@digitalroom.tech/easycart-sdk/react` | React (provider y hooks) |
-| `@digitalroom.tech/easycart-sdk/next` | Next.js; ya trae `'use client'` y se importa desde un layout de servidor |
+| `@digitalroom.tech/easycart-sdk/next` | Next.js en el navegador; ya trae `'use client'` y se importa desde un layout de servidor |
+| `@digitalroom.tech/easycart-sdk/next/server` | Next.js 15.1+ en el servidor: eventos al renderizar, en Server Actions y Route Handlers |
 | `@digitalroom.tech/easycart-sdk/server` | Node 18+, Next.js (Node y Edge), Deno, Bun, Cloudflare Workers |
 | `easycart.global.js` | `<script>` sin bundler; expone `window.EasyCart` |
 
@@ -158,6 +160,61 @@ function Checkout({ cart, step }) {
 
 `useTrackCart` emite `cart_created` la primera vez que ve un id y, si ya se estaba siguiendo (por ejemplo al recargar), solo lo retoma. En Next.js, `NEXT_PUBLIC_EASYCART_KEY` y `NEXT_PUBLIC_EASYCART_ENDPOINT` pueden ser públicas; el secreto va en `EASYCART_SECRET`, **sin** prefijo `NEXT_PUBLIC_`, y solo se usa en Route Handlers o Server Actions.
 
+## Next.js: eventos desde el servidor
+
+Con `@digitalroom.tech/easycart-sdk/next/server` los eventos se registran en el servidor de Next.js, al renderizar cada paso del checkout. No dependen del navegador del comprador: un bloqueador de anuncios, una red lenta o una pestaña cerrada ya no hacen que se pierdan.
+
+```bash
+# .env.local (solo servidor: sin prefijo NEXT_PUBLIC_)
+EASYCART_ENDPOINT=https://api.easycart…
+EASYCART_PUBLIC_KEY=pk_…
+EASYCART_SECRET=<secreto de webhooks>
+```
+
+```tsx
+// app/checkout/pago/page.tsx (Server Component)
+import { cookies } from 'next/headers';
+import { checkoutStepServer } from '@digitalroom.tech/easycart-sdk/next/server';
+
+export default async function Pago() {
+  const cartId = (await cookies()).get('cart_id')?.value; // el id de carrito de tu plataforma
+  if (cartId) await checkoutStepServer({ cart_id: cartId, step: 'payment' });
+  return <FormularioDePago />;
+}
+```
+
+```ts
+// app/checkout/actions.ts (Server Action)
+'use server';
+import { identifyServer, itemAddedServer } from '@digitalroom.tech/easycart-sdk/next/server';
+
+export async function agregarBoleto(cartId: string, boleto: Boleto) {
+  await guardarEnCarrito(cartId, boleto);
+  await itemAddedServer({ cart_id: cartId, item: { sku: boleto.sku, quantity: 1, unit_price: boleto.precio } });
+}
+```
+
+Cómo se comportan:
+
+- **No retrasan la página.** El envío se programa con `after()` de Next y sale cuando la respuesta ya se mandó. La excepción es `purchaseServer`: espera el envío, porque `after()` no reintenta y la compra no debe perderse.
+- **Nunca rompen la página.** Si EasyCart no responde, la llave es inválida o falta la configuración, el error queda en `console.error` (`[EasyCart] checkoutStepServer: …`) y la página se muestra igual.
+- **Leen el user-agent de la petición** para el tipo de dispositivo. Eso hace dinámica la ruta, que es lo correcto en un checkout. Al compilar (`next build`) no se manda ningún evento.
+- **Se pueden combinar con los del navegador,** con el mismo `cart_id` que en `useTrackCart`. Los pasos, la etapa y el correo solo avanzan, así que repetirlos por los dos lados no cambia nada. **Los boletos (`itemAdded` / `itemRemoved`) regístralos de un solo lado:** si llegan por los dos, se suman dos veces.
+- **Configuración en código**, en lugar de variables de entorno: `configureEasyCartServer({ endpoint, publicKey, secret })`.
+
+| Función | Evento |
+| --- | --- |
+| `cartCreatedServer({ cart_id, currency? })` | Carrito creado |
+| `itemAddedServer({ cart_id, item })` | Boletos agregados (`item` como en `itemAdded`) |
+| `itemRemovedServer({ cart_id, sku, quantity? })` | Boletos quitados |
+| `checkoutStepServer({ cart_id, step })` | Paso del checkout: `'customer_data'`, `'payment'` o una llave propia |
+| `identifyServer({ cart_id, email, consent? })` | Correo del cliente y su consentimiento |
+| `paymentStartedServer({ cart_id })` | Pago enviado a la pasarela |
+| `paymentFailedServer({ cart_id, gateway?, error_code?, error_message? })` | Pago rechazado |
+| `purchaseServer({ cart_id, order_id, total_amount, currency, email? })` | Compra confirmada (espera el envío) |
+
+Todas aceptan además `user_id`, `session_id`, `channel`, `occurred_at`, `event_id` y `context`. Pasa un `event_id` fijo si quieres que un reintento no se cuente dos veces.
+
 ## Referencia
 
 ### Navegador (`EasyCart.*`, `useEasyCart()`)
@@ -183,6 +240,8 @@ function Checkout({ cart, step }) {
 | --- | --- |
 | `purchase({ cart_id, order_id, total_amount, currency, email?, user_id?, channel?, occurred_at?, event_id? })` | `POST /v1/webhooks/purchase` |
 | `paymentError({ cart_id, gateway, error_code?, error_message?, occurred_at?, event_id? })` | `POST /v1/webhooks/payment-error` |
+| `cartCreated`, `itemAdded`, `itemRemoved`, `checkoutStep`, `identify`, `paymentStarted`, `paymentFailed` (mismos campos que en Next.js) | `POST /v1/webhooks/events` |
+| `track(eventos)` | `POST /v1/webhooks/events`, con los eventos ya armados (hasta 50) |
 | `signWebhook(secret, timestamp, body)` | Firma para llamar a la API desde otro lenguaje |
 
 ### Webhooks sin el SDK (cualquier lenguaje)
