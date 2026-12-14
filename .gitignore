@@ -1,0 +1,22 @@
+# Dependencias
+node_modules/
+
+# Build (se genera con npm run build y se publica a npm)
+dist/
+coverage/
+*.tsbuildinfo
+*.tgz
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema y editores
+.DS_Store
+.idea/
+.vscode/

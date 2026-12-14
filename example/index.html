@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>EasyCart SDK — página de prueba</title>
+    <style>
+      body { font: 15px/1.5 system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
+      button { margin: 4px 4px 4px 0; padding: 6px 12px; }
+      input { padding: 6px; width: 100%; box-sizing: border-box; margin: 4px 0 12px; }
+      pre { background: #f4f4f4; padding: 12px; overflow: auto; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>Página de prueba del SDK</h1>
+    <p>Construye el SDK (<code>npm run build</code>), sirve esta carpeta y abre la consola.</p>
+    <label>Endpoint de eca-backend <input id="endpoint" value="http://localhost:4000" /></label>
+    <label>Llave pública <input id="key" placeholder="pk_…" /></label>
+    <button id="init">Iniciar</button>
+    <hr />
+    <button id="cart">Crear carrito</button>
+    <button id="ga">+ General ($350)</button>
+    <button id="vip">+ VIP ($900)</button>
+    <button id="remove">− General</button>
+    <br />
+    <button id="data">Paso: datos</button>
+    <button id="identify">Identificar (email + consentimiento)</button>
+    <button id="pay">Paso: pago</button>
+    <button id="fail">Pago fallido</button>
+    <button id="flush">Enviar ahora</button>
+    <button id="reset">Reset</button>
+    <pre id="state"></pre>
+
+    <script src="../dist/easycart.global.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const show = () => ($('state').textContent = JSON.stringify(EasyCart._state(), null, 2));
+      const on = (id, fn) => $(id).addEventListener('click', () => { fn(); show(); });
+
+      on('init', () => EasyCart.init({ key: $('key').value, endpoint: $('endpoint').value, debug: true, heartbeatMs: 15000 }));
+      on('cart', () => EasyCart.cartCreated('demo-' + Date.now(), { currency: 'MXN' }));
+      on('ga', () => EasyCart.itemAdded({ sku: 'GA-01', name: 'Acceso general', ticket_type: 'General', event_date: '2026-12-31', event_time: '20:00', quantity: 1, unit_price: 350 }));
+      on('vip', () => EasyCart.itemAdded({ sku: 'VIP-01', name: 'Zona VIP', ticket_type: 'VIP', event_date: '2026-12-31', event_time: '20:00', quantity: 1, unit_price: 900 }));
+      on('remove', () => EasyCart.itemRemoved('GA-01', 1));
+      on('data', () => EasyCart.checkoutStep('customer_data'));
+      on('identify', () => EasyCart.identify({ email: 'prueba@example.com', consent: true }));
+      on('pay', () => { EasyCart.checkoutStep('payment'); EasyCart.paymentStarted(); });
+      on('fail', () => EasyCart.paymentFailed({ gateway: 'stripe', error_code: 'card_declined', error_message: 'Tarjeta rechazada' }));
+      on('flush', () => EasyCart.flush().then(show));
+      on('reset', () => EasyCart.reset());
+    </script>
+  </body>
+</html>
