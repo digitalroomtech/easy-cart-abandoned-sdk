@@ -230,4 +230,16 @@ npm run typecheck
 ```
 
 `example/index.html` es una página para probar el SDK a mano contra un backend local.
-# easy-cart-abandoned-sdk
+
+## Publicar una versión
+
+La publica GitHub Actions (`.github/workflows/publish.yml`) al subir un tag, con el token de npm del secreto `NPM_TOKEN` del repositorio (Granular Access Token con escritura sobre `@digitalroom` y «Bypass 2FA»). El token caduca: al renovarlo, actualiza el secreto.
+
+```bash
+npm version patch          # o minor / major: sube la versión, hace commit y crea el tag vX.Y.Z
+git push --follow-tags     # el workflow corre typecheck, tests y build, y publica
+```
+
+Si el tag no coincide con la versión de `package.json`, el workflow falla sin publicar.
+
+Cómo generar el token y configurar el secreto, paso a paso: [docs/publicar-en-npm.md](docs/publicar-en-npm.md).

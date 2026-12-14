@@ -2,6 +2,19 @@
   "name": "@digitalroom/easycart-sdk",
   "version": "0.2.0",
   "description": "SDK de EasyCartAbandoned para web (<script>), React, Next.js y servidor",
+  "license": "UNLICENSED",
+  "author": "Digital Room",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/digitalroomtech/easy-cart-abandoned-sdk.git"
+  },
+  "homepage": "https://github.com/digitalroomtech/easy-cart-abandoned-sdk#readme",
+  "keywords": [
+    "easycart",
+    "carrito-abandonado",
+    "abandoned-cart",
+    "sdk"
+  ],
   "type": "module",
   "main": "dist/index.js",
   "module": "dist/index.js",
@@ -29,12 +42,16 @@
     "dist"
   ],
   "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "prebuild": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "peerDependencies": {
     "react": ">=18"
