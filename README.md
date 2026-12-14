@@ -114,7 +114,7 @@ await easycart.paymentError({ cart_id, gateway: 'stripe', error_code: 'card_decl
 
 ### 6. A dónde lleva el botón del correo
 
-Los correos de recuperación llevan un botón a la **URL del botón** de **Configuración → Correos** (cada recordatorio puede tener la suya). Se agregan `utm_source=easycart`, `utm_medium=email`, `utm_campaign=carrito-abandonado` y `utm_content=correo-N`. Si no hay URL, el correo sale sin botón.
+Los correos de recuperación llevan un botón a la **URL del botón** de cada recordatorio, en **Configuración → Correos**. Se agregan `utm_source=easycart`, `utm_medium=email`, `utm_campaign=carrito-abandonado` y `utm_content=correo-N`. Si un recordatorio no tiene URL, ese correo sale sin botón.
 
 - **Checkout fijo**, por ejemplo `https://elmuseodelgato.com/comprar/tickets/checkout`: si la tienda guarda el carrito en la sesión o en una cookie, usa esa URL tal cual. En el mismo navegador, el SDK sigue el mismo carrito (lo guarda en `localStorage`), así que la compra cuenta como recuperada. Si el cliente abre el correo en otro dispositivo, la tienda crea otro carrito; la compra se liga al abandonado por el correo del cliente (`identify` o el `email` de `purchase`).
 - **Página que abre un carrito por su id**: pon `{cart_id}` en la URL, por ejemplo `https://boletos.cliente.com/carrito/{cart_id}`, y se sustituye por el id del carrito.
