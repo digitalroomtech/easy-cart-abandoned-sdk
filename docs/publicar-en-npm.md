@@ -86,7 +86,7 @@ Al subir el tag, el workflow:
 1. comprueba que el tag coincida con la versión de `package.json`;
 2. instala dependencias (`npm ci`);
 3. corre typecheck, tests y build (`prepublishOnly`);
-4. publica en npm con *provenance*, que muestra que se construyó en este repositorio y en qué commit.
+4. publica en npm.
 
 El avance se ve en la pestaña **Actions** del repositorio. Cuando termina, la versión aparece en <https://www.npmjs.com/package/@digitalroom.tech/easycart-sdk>.
 
