@@ -1,4 +1,4 @@
-# @digitalroom/easycart-sdk
+# @digitalroom.tech/easycart-sdk
 
 SDK de EasyCartAbandoned. Reporta la actividad del carrito de una tienda de boletos (navegador o app) y confirma las compras desde el servidor, para detectar, medir y recuperar carritos abandonados.
 
@@ -9,7 +9,7 @@ El dashboard (**Configuración → Integración**) genera todo este código con 
 | Pieza | Corre en | Credencial | Qué hace |
 | --- | --- | --- | --- |
 | SDK web / React / Next.js | Navegador o app | Llave pública `pk_…` | Carrito, boletos, pasos del checkout, correo del cliente |
-| `@digitalroom/easycart-sdk/server` | Servidor de la tienda | Secreto de webhooks | Confirma compras y errores de pago, con firma HMAC |
+| `@digitalroom.tech/easycart-sdk/server` | Servidor de la tienda | Secreto de webhooks | Confirma compras y errores de pago, con firma HMAC |
 | Página de recuperación | Navegador | Llave pública | Reabre el carrito que abandonó el cliente (el botón de los correos) |
 
 La compra **solo** la confirma el servidor: un evento del navegador no puede marcar un carrito como comprado.
@@ -23,15 +23,15 @@ La compra **solo** la confirma el servidor: un evento del navegador no puede mar
 ## Instalación
 
 ```bash
-npm install @digitalroom/easycart-sdk
+npm install @digitalroom.tech/easycart-sdk
 ```
 
 | Entrada | Para |
 | --- | --- |
-| `@digitalroom/easycart-sdk` | JavaScript/TypeScript en el navegador |
-| `@digitalroom/easycart-sdk/react` | React (provider y hooks) |
-| `@digitalroom/easycart-sdk/next` | Next.js; ya trae `'use client'` y se importa desde un layout de servidor |
-| `@digitalroom/easycart-sdk/server` | Node 18+, Next.js (Node y Edge), Deno, Bun, Cloudflare Workers |
+| `@digitalroom.tech/easycart-sdk` | JavaScript/TypeScript en el navegador |
+| `@digitalroom.tech/easycart-sdk/react` | React (provider y hooks) |
+| `@digitalroom.tech/easycart-sdk/next` | Next.js; ya trae `'use client'` y se importa desde un layout de servidor |
+| `@digitalroom.tech/easycart-sdk/server` | Node 18+, Next.js (Node y Edge), Deno, Bun, Cloudflare Workers |
 | `easycart.global.js` | `<script>` sin bundler; expone `window.EasyCart` |
 
 ## Integración paso a paso
@@ -95,7 +95,7 @@ EasyCart.reset(); // deja de seguir el carrito y envía lo pendiente
 ### 5. Confirmar la compra desde el servidor
 
 ```ts
-import { createEasyCartServer } from '@digitalroom/easycart-sdk/server';
+import { createEasyCartServer } from '@digitalroom.tech/easycart-sdk/server';
 
 const easycart = createEasyCartServer({
   endpoint: process.env.EASYCART_ENDPOINT!,
@@ -138,7 +138,7 @@ La compra se confirma igual que siempre, con `purchase` y ese mismo `cart_id`.
 
 ```tsx
 // React: src/main.tsx  ·  Next.js: app/layout.tsx (importa desde '/next')
-import { EasyCartProvider } from '@digitalroom/easycart-sdk/react';
+import { EasyCartProvider } from '@digitalroom.tech/easycart-sdk/react';
 
 <EasyCartProvider config={{ key: 'pk_…', endpoint: 'https://api.easycart…' }}>
   <App />
@@ -146,7 +146,7 @@ import { EasyCartProvider } from '@digitalroom/easycart-sdk/react';
 ```
 
 ```tsx
-import { useEasyCart, useTrackCart, useCheckoutStep } from '@digitalroom/easycart-sdk/react';
+import { useEasyCart, useTrackCart, useCheckoutStep } from '@digitalroom.tech/easycart-sdk/react';
 
 function Checkout({ cart, step }) {
   const easycart = useEasyCart();               // los mismos métodos de la versión web
@@ -233,7 +233,7 @@ npm run typecheck
 
 ## Publicar una versión
 
-La publica GitHub Actions (`.github/workflows/publish.yml`) al subir un tag, con el token de npm del secreto `NPM_TOKEN` del repositorio (Granular Access Token con escritura sobre `@digitalroom` y «Bypass 2FA»). El token caduca: al renovarlo, actualiza el secreto.
+La publica GitHub Actions (`.github/workflows/publish.yml`) al subir un tag, con el token de npm del secreto `NPM_TOKEN` del repositorio (Granular Access Token con escritura sobre `@digitalroom.tech` y «Bypass 2FA»). El token caduca: al renovarlo, actualiza el secreto.
 
 ```bash
 npm version patch          # o minor / major: sube la versión, hace commit y crea el tag vX.Y.Z

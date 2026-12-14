@@ -2,7 +2,7 @@
  * Helpers de servidor para que el backend de la plataforma confirme compras y errores de pago.
  * Usa Web Crypto: funciona en Node 18+, Next.js (Node y Edge), Deno, Bun y Cloudflare Workers.
  *
- *   import { createEasyCartServer } from '@digitalroom/easycart-sdk/server';
+ *   import { createEasyCartServer } from '@digitalroom.tech/easycart-sdk/server';
  *   const easycart = createEasyCartServer({
  *     endpoint: process.env.EASYCART_ENDPOINT!,
  *     publicKey: process.env.EASYCART_PUBLIC_KEY!,

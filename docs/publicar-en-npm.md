@@ -1,24 +1,24 @@
 # Publicar el SDK en npm con GitHub Actions
 
-`@digitalroom/easycart-sdk` lo publica GitHub Actions (`.github/workflows/publish.yml`) cada vez que se sube un tag `vX.Y.Z`. Para publicar usa un token de npm guardado en el secreto `NPM_TOKEN` del repositorio.
+`@digitalroom.tech/easycart-sdk` lo publica GitHub Actions (`.github/workflows/publish.yml`) cada vez que se sube un tag `vX.Y.Z`. Para publicar usa un token de npm guardado en el secreto `NPM_TOKEN` del repositorio.
 
 Esta guía explica cómo preparar todo una sola vez y cómo publicar cada versión.
 
 ---
 
-## 0. Requisito: acceso a la organización `digitalroom` en npm
+## 0. Requisito: acceso a la organización `digitalroom.tech` en npm
 
-El token solo puede publicar donde su dueño tiene permiso. Antes de generarlo, el usuario que lo cree debe ser **Owner** (o **Admin**) de la organización `digitalroom` en npm.
+El token solo puede publicar donde su dueño tiene permiso. Antes de generarlo, el usuario que lo cree debe ser **Owner** (o **Admin**) de la organización `digitalroom.tech` en npm.
 
 1. Entra a [npmjs.com](https://www.npmjs.com/) con la cuenta **`digitalroom`**, que es la owner de la organización.
-2. Ve a tu avatar → **Organizations** → **digitalroom** → **Members**.
+2. Ve a tu avatar → **Organizations** → **digitalroom.tech** → **Members**.
 3. **Invite Members** → escribe el usuario (por ejemplo `luiseu`) → rol **Owner** → **Invite**.
 4. Inicia sesión con el usuario invitado y acepta la invitación desde el correo o en **Organizations** → *Invitations*.
 
 Para comprobar el acceso, en la terminal ya con sesión iniciada en npm:
 
 ```bash
-npm org ls digitalroom
+npm org ls digitalroom.tech
 ```
 
 El usuario debe aparecer como `owner` o `admin`.
@@ -37,12 +37,12 @@ El usuario debe aparecer como `owner` o `admin`.
    | Campo | Valor |
    | --- | --- |
    | **Token name** | `github-actions-easycart-sdk` |
-   | **Description** | `Publica @digitalroom/easycart-sdk desde GitHub Actions` |
+   | **Description** | `Publica @digitalroom.tech/easycart-sdk desde GitHub Actions` |
    | **Bypass two-factor authentication (2FA)** | ✅ Marcado. Sin esto npm pide el código de 2FA y GitHub no puede darlo. |
    | **Allowed IP ranges** | Vacío. Los servidores de GitHub cambian de IP. |
    | **Expiration** | La más larga que permita npm. |
    | **Packages and scopes → Permissions** | **Read and write** |
-   | **Packages and scopes → Select packages** | **Only select packages and scopes** → **`@digitalroom`**. Antes de la primera publicación el paquete no existe; por eso se elige el scope. |
+   | **Packages and scopes → Select packages** | **Only select packages and scopes** → **`@digitalroom.tech`**. Antes de la primera publicación el paquete no existe; por eso se elige el scope. |
    | **Organizations → Permissions** | **No access**. No necesita administrar la organización. |
 
 5. **Generate token**.
@@ -88,7 +88,7 @@ Al subir el tag, el workflow:
 3. corre typecheck, tests y build (`prepublishOnly`);
 4. publica en npm con *provenance*, que muestra que se construyó en este repositorio y en qué commit.
 
-El avance se ve en la pestaña **Actions** del repositorio. Cuando termina, la versión aparece en <https://www.npmjs.com/package/@digitalroom/easycart-sdk>.
+El avance se ve en la pestaña **Actions** del repositorio. Cuando termina, la versión aparece en <https://www.npmjs.com/package/@digitalroom.tech/easycart-sdk>.
 
 ---
 
@@ -107,5 +107,5 @@ El avance se ve en la pestaña **Actions** del repositorio. Cuando termina, la v
 | `El tag vX.Y.Z no coincide con package.json` | Se creó el tag a mano con otra versión. | Borra el tag (`git push --delete origin vX.Y.Z` y `git tag -d vX.Y.Z`) y usa `npm version`. |
 | `ENEEDAUTH` / `401 Unauthorized` | Falta el secreto `NPM_TOKEN` o el token caducó. | Revisa el secreto en GitHub; genera un token nuevo si venció. |
 | `EOTP` | El token no tiene **Bypass 2FA**. | Genera otro token con esa casilla marcada. |
-| `403 Forbidden` / `404 Not Found` al publicar | El dueño del token no puede publicar en `@digitalroom`. | Revisa el paso 0. El token debe tener escritura sobre `@digitalroom`. |
+| `403 Forbidden` / `404 Not Found` al publicar | El dueño del token no puede publicar en `@digitalroom.tech`. | Revisa el paso 0. El token debe tener escritura sobre `@digitalroom.tech`. |
 | `403 … cannot publish over the previously published versions` | Esa versión ya está en npm. | Sube la versión con `npm version patch` y vuelve a empujar. |

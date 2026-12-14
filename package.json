@@ -1,5 +1,5 @@
 {
-  "name": "@digitalroom/easycart-sdk",
+  "name": "@digitalroom.tech/easycart-sdk",
   "version": "0.2.0",
   "description": "SDK de EasyCartAbandoned para web (<script>), React, Next.js y servidor",
   "license": "UNLICENSED",

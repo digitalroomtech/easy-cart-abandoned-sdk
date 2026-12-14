@@ -1,7 +1,7 @@
-# Publica @digitalroom/easycart-sdk en npm al subir un tag vX.Y.Z (p. ej. v0.2.1).
+# Publica @digitalroom.tech/easycart-sdk en npm al subir un tag vX.Y.Z (p. ej. v0.2.1).
 #
 # Usa el token de npm guardado en el secreto NPM_TOKEN del repositorio (Settings → Secrets and variables →
-# Actions): un Granular Access Token con lectura y escritura sobre @digitalroom y «Bypass 2FA». Caduca:
+# Actions): un Granular Access Token con lectura y escritura sobre @digitalroom.tech y «Bypass 2FA». Caduca:
 # al renovarlo, actualiza el secreto.
 # Sale con provenance: npm muestra que se construyó en este repo y en qué commit.
 name: Publicar en npm
