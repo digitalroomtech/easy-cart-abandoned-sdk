@@ -19,7 +19,7 @@ La compra **solo** la confirma el servidor: un evento del navegador no puede mar
 
 1. En el dashboard, **Configuración → Integración → Nueva llave**. En *Orígenes permitidos* pon los dominios de la tienda (por ejemplo `https://boletos.cliente.com`, sin barra final). Si queda vacío, cualquier sitio podría mandar eventos con la llave.
 2. Copia la **llave pública** y el **secreto de webhooks**. El secreto solo se muestra al crear la llave.
-3. Ten a mano el **endpoint** de EasyCart (la URL pública de `eca-backend`).
+3. No hace falta configurar la URL: el SDK ya apunta a EasyCart (`https://ecb.digitalroom.tech`).
 
 ## Instalación
 
@@ -43,7 +43,7 @@ npm install @digitalroom.tech/easycart-sdk
 ```html
 <script src="https://cdn…/easycart.global.js"></script>
 <script>
-  EasyCart.init({ key: 'pk_…', endpoint: 'https://api.easycart…' });
+  EasyCart.init({ key: 'pk_…' });
 </script>
 ```
 
@@ -52,7 +52,7 @@ npm install @digitalroom.tech/easycart-sdk
 | Opción | Por defecto | |
 | --- | --- | --- |
 | `key` | — | Llave pública (obligatoria) |
-| `endpoint` | — | URL de EasyCart, sin barra final (obligatoria) |
+| `endpoint` | `https://ecb.digitalroom.tech` | Solo para apuntar a otro backend (pruebas locales) |
 | `channel` | `'web'` | `'web'` o `'app'` |
 | `debug` | `false` | Muestra cada evento y cada envío en la consola |
 | `flushIntervalMs` | `3000` | Cada cuánto se envía la cola |
@@ -100,7 +100,6 @@ EasyCart.reset(); // deja de seguir el carrito y envía lo pendiente
 import { createEasyCartServer } from '@digitalroom.tech/easycart-sdk/server';
 
 const easycart = createEasyCartServer({
-  endpoint: process.env.EASYCART_ENDPOINT!,
   publicKey: process.env.EASYCART_PUBLIC_KEY!,
   secret: process.env.EASYCART_SECRET!, // nunca en el navegador
 });
@@ -128,7 +127,7 @@ En el segundo caso, esa página debe:
 3. **no** volver a mandar `itemAdded` por los boletos restaurados, porque se sumarían otra vez.
 
 ```js
-EasyCart.init({ key: 'pk_…', endpoint: 'https://api.easycart…' });
+EasyCart.init({ key: 'pk_…' });
 const cartId = location.pathname.split('/').pop();
 await restaurarCarrito(cartId);
 EasyCart.setCart(cartId);
@@ -142,7 +141,7 @@ La compra se confirma igual que siempre, con `purchase` y ese mismo `cart_id`.
 // React: src/main.tsx  ·  Next.js: app/layout.tsx (importa desde '/next')
 import { EasyCartProvider } from '@digitalroom.tech/easycart-sdk/react';
 
-<EasyCartProvider config={{ key: 'pk_…', endpoint: 'https://api.easycart…' }}>
+<EasyCartProvider config={{ key: 'pk_…' }}>
   <App />
 </EasyCartProvider>;
 ```
@@ -158,7 +157,7 @@ function Checkout({ cart, step }) {
 }
 ```
 
-`useTrackCart` emite `cart_created` la primera vez que ve un id y, si ya se estaba siguiendo (por ejemplo al recargar), solo lo retoma. En Next.js, `NEXT_PUBLIC_EASYCART_KEY` y `NEXT_PUBLIC_EASYCART_ENDPOINT` pueden ser públicas; el secreto va en `EASYCART_SECRET`, **sin** prefijo `NEXT_PUBLIC_`, y solo se usa en Route Handlers o Server Actions.
+`useTrackCart` emite `cart_created` la primera vez que ve un id y, si ya se estaba siguiendo (por ejemplo al recargar), solo lo retoma. En Next.js, `NEXT_PUBLIC_EASYCART_KEY` puede ser pública; el secreto va en `EASYCART_SECRET`, **sin** prefijo `NEXT_PUBLIC_`, y solo se usa en Route Handlers o Server Actions.
 
 ## Next.js: eventos desde el servidor
 
@@ -166,7 +165,6 @@ Con `@digitalroom.tech/easycart-sdk/next/server` los eventos se registran en el 
 
 ```bash
 # .env.local (solo servidor: sin prefijo NEXT_PUBLIC_)
-EASYCART_ENDPOINT=https://api.easycart…
 EASYCART_PUBLIC_KEY=pk_…
 EASYCART_SECRET=<secreto de webhooks>
 ```
@@ -200,7 +198,7 @@ Cómo se comportan:
 - **Nunca rompen la página.** Si EasyCart no responde, la llave es inválida o falta la configuración, el error queda en `console.error` (`[EasyCart] checkoutStepServer: …`) y la página se muestra igual.
 - **Leen el user-agent de la petición** para el tipo de dispositivo. Eso hace dinámica la ruta, que es lo correcto en un checkout. Al compilar (`next build`) no se manda ningún evento.
 - **Se pueden combinar con los del navegador,** con el mismo `cart_id` que en `useTrackCart`. Los pasos, la etapa y el correo solo avanzan, así que repetirlos por los dos lados no cambia nada. **Los boletos (`itemAdded` / `itemRemoved`) regístralos de un solo lado:** si llegan por los dos, se suman dos veces.
-- **Configuración en código**, en lugar de variables de entorno: `configureEasyCartServer({ endpoint, publicKey, secret })`.
+- **Configuración en código**, en lugar de variables de entorno: `configureEasyCartServer({ publicKey, secret })`. `EASYCART_ENDPOINT` (o `endpoint`) solo hace falta para apuntar a otro backend.
 
 | Función | Evento |
 | --- | --- |
@@ -247,7 +245,7 @@ Todas aceptan además `user_id`, `session_id`, `channel`, `occurred_at`, `event_
 ### Webhooks sin el SDK (cualquier lenguaje)
 
 ```http
-POST {endpoint}/v1/webhooks/purchase
+POST https://ecb.digitalroom.tech/v1/webhooks/purchase
 content-type: application/json
 x-eca-key: pk_…
 x-eca-timestamp: 1765555200

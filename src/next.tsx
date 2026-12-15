@@ -4,7 +4,7 @@
  *
  *   // app/layout.tsx
  *   import { EasyCartProvider } from '@digitalroom.tech/easycart-sdk/next';
- *   <EasyCartProvider config={{ key: process.env.NEXT_PUBLIC_EASYCART_KEY!, endpoint: process.env.NEXT_PUBLIC_EASYCART_ENDPOINT! }}>
+ *   <EasyCartProvider config={{ key: process.env.NEXT_PUBLIC_EASYCART_KEY! }}>
  *
  * Para confirmar compras desde un Route Handler o Server Action usa '@digitalroom.tech/easycart-sdk/server'.
  */

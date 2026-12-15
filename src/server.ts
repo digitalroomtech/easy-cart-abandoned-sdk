@@ -5,7 +5,6 @@
  *
  *   import { createEasyCartServer } from '@digitalroom.tech/easycart-sdk/server';
  *   const easycart = createEasyCartServer({
- *     endpoint: process.env.EASYCART_ENDPOINT!,
  *     publicKey: process.env.EASYCART_PUBLIC_KEY!,
  *     secret: process.env.EASYCART_SECRET!,
  *   });
@@ -14,8 +13,13 @@
  * El secreto nunca debe llegar al navegador.
  */
 
+import { resolveEndpoint } from './endpoint';
+
+export { DEFAULT_ENDPOINT } from './endpoint';
+
 export interface ServerConfig {
-  endpoint: string;
+  /** Opcional: otro backend de EasyCart (pruebas locales). Por defecto, https://ecb.digitalroom.tech. */
+  endpoint?: string;
   publicKey: string;
   secret: string;
   /** fetch alternativo (pruebas o entornos sin fetch global). */
@@ -128,10 +132,10 @@ export function toEventId(prefix: string, value: string): string {
 const iso = (d?: string | Date) => (d instanceof Date ? d.toISOString() : d ?? new Date().toISOString());
 
 export function createEasyCartServer(config: ServerConfig) {
-  if (!config.endpoint || !config.publicKey || !config.secret) {
-    throw new Error('createEasyCartServer: endpoint, publicKey y secret son obligatorios');
+  if (!config.publicKey || !config.secret) {
+    throw new Error('createEasyCartServer: publicKey y secret son obligatorios');
   }
-  const endpoint = config.endpoint.replace(/\/+$/, '');
+  const endpoint = resolveEndpoint(config.endpoint);
   const doFetch = config.fetch ?? fetch;
 
   /** Manda eventos del carrito firmados; completa event_id, occurred_at y channel si faltan. */

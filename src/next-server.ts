@@ -13,8 +13,8 @@
  *   }
  *
  * Configuración (variables de entorno del servidor, sin NEXT_PUBLIC_):
- *   EASYCART_ENDPOINT, EASYCART_PUBLIC_KEY, EASYCART_SECRET
- * o configureEasyCartServer({ endpoint, publicKey, secret }) una vez al arrancar.
+ *   EASYCART_PUBLIC_KEY, EASYCART_SECRET (EASYCART_ENDPOINT solo para apuntar a otro backend)
+ * o configureEasyCartServer({ publicKey, secret }) una vez al arrancar.
  *
  * Cada función:
  *   - envía con after() de Next: la petición sale cuando ya se mandó la página, así no la retrasa (salvo
@@ -53,13 +53,13 @@ export function configureEasyCartServer(config: ServerConfig): void {
 function getClient(): EasyCartServer {
   if (client) return client;
   const config = configured ?? {
-    endpoint: process.env.EASYCART_ENDPOINT ?? '',
+    endpoint: process.env.EASYCART_ENDPOINT,
     publicKey: process.env.EASYCART_PUBLIC_KEY ?? '',
     secret: process.env.EASYCART_SECRET ?? '',
   };
-  if (!config.endpoint || !config.publicKey || !config.secret) {
+  if (!config.publicKey || !config.secret) {
     throw new Error(
-      'falta la configuración: define EASYCART_ENDPOINT, EASYCART_PUBLIC_KEY y EASYCART_SECRET, o llama a configureEasyCartServer()',
+      'falta la configuración: define EASYCART_PUBLIC_KEY y EASYCART_SECRET, o llama a configureEasyCartServer()',
     );
   }
   client = createEasyCartServer(config);

@@ -22,6 +22,14 @@ describe('EasyCart SDK', () => {
     expect(sdk._state().queue).toHaveLength(0);
   });
 
+  it('sin endpoint usa el de EasyCart', async () => {
+    const sdk = await load();
+    sdk.init({ key: 'pk_1' });
+    sdk.cartCreated('cart-1');
+    await sdk.flush();
+    expect(fetchMock).toHaveBeenLastCalledWith('https://ecb.digitalroom.tech/v1/events?k=pk_1', expect.anything());
+  });
+
   it('arma eventos con sesión, carrito y usuario', async () => {
     const sdk = await load();
     sdk.init({ key: 'pk_1', endpoint: 'https://ingest.test' });

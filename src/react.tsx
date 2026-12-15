@@ -36,7 +36,7 @@ const Ctx = createContext<EasyCartApi | null>(null);
 /**
  * Inicia el SDK una sola vez y expone su API a los componentes hijos.
  *
- *   <EasyCartProvider config={{ key: 'pk_…', endpoint: 'https://api.easycart…' }}>
+ *   <EasyCartProvider config={{ key: 'pk_…' }}>
  *     <App />
  *   </EasyCartProvider>
  */

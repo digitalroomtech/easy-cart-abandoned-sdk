@@ -27,6 +27,13 @@ describe('server', () => {
     expect(init.headers['x-eca-signature']).toBe(await signWebhook('sk_1', ts, init.body));
   });
 
+  it('sin endpoint usa el de EasyCart', async () => {
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ accepted: 1, duplicates: 0 }) });
+    const ec = createEasyCartServer({ publicKey: 'pk_1', secret: 'sk_1', fetch: fetchMock });
+    await ec.purchase({ cart_id: 'c1', order_id: 'A-1', total_amount: 700, currency: 'MXN' });
+    expect(fetchMock.mock.calls[0]![0]).toBe('https://ecb.digitalroom.tech/v1/webhooks/purchase');
+  });
+
   it('propaga errores HTTP', async () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: false, status: 401, text: async () => 'firma inválida' });
     const ec = createEasyCartServer({ endpoint: 'https://api.test', publicKey: 'pk_1', secret: 'sk_1', fetch: fetchMock });

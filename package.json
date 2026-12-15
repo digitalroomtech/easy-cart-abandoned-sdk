@@ -1,6 +1,6 @@
 {
   "name": "@digitalroom.tech/easycart-sdk",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "SDK de EasyCartAbandoned para web (<script>), React, Next.js (cliente y servidor) y servidor",
   "license": "UNLICENSED",
   "author": "Digital Room",

@@ -1,7 +1,7 @@
 /**
  * EasyCart SDK: reporta la actividad del carrito a eca-backend.
  *
- *   EasyCart.init({ key: 'pk_…', endpoint: 'https://ingest.easycart…' });
+ *   EasyCart.init({ key: 'pk_…' });
  *   EasyCart.cartCreated('cart-123', { currency: 'MXN' });
  *   EasyCart.itemAdded({ sku: 'GA-01', ticket_type: 'General', event_date: '2026-12-31', quantity: 2, unit_price: 350 });
  *   EasyCart.checkoutStep('customer_data');
@@ -12,11 +12,15 @@
  *   EasyCart.reset(); // después de la compra (la compra la confirma el backend por webhook)
  */
 
+import { resolveEndpoint } from './endpoint';
+
+export { DEFAULT_ENDPOINT } from './endpoint';
+
 export interface InitOptions {
   /** Llave pública del tenant (pk_…). */
   key: string;
-  /** URL pública de eca-backend, sin barra final. */
-  endpoint: string;
+  /** Opcional: otro backend de EasyCart (pruebas locales). Por defecto, https://ecb.digitalroom.tech. */
+  endpoint?: string;
   channel?: 'web' | 'app';
   /** Cada cuánto se envía la cola (ms). */
   flushIntervalMs?: number;
@@ -205,8 +209,8 @@ function stopHeartbeat() {
 }
 
 export function init(options: InitOptions): void {
-  if (!options?.key || !options?.endpoint) throw new Error('EasyCart.init: key y endpoint son obligatorios');
-  const endpoint = options.endpoint.replace(/\/+$/, '');
+  if (!options?.key) throw new Error('EasyCart.init: key es obligatoria');
+  const endpoint = resolveEndpoint(options.endpoint);
   // Idempotente: React (StrictMode) o una SPA pueden llamarlo más de una vez.
   if (config && config.key === options.key && config.endpoint === endpoint) return;
   config = {
